@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalFind — Discover Hidden Gems Near You</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #FAF7F2;
+    --warm-white: #FFFDF9;
+    --brown-dark: #2C1A0E;
+    --brown-mid: #6B3F1F;
+    --brown-light: #C8956C;
+    --accent: #D46A3A;
+    --accent-light: #F4E4D6;
+    --green: #3A6B4A;
+    --green-light: #E4F0E8;
+    --gold: #C9A84C;
+    --gold-light: #FDF3DC;
+    --text-main: #1C1108;
+    --text-muted: #7A6050;
+    --border: #E8DDD4;
+    --card-bg: #FFFEFB;
+    --usa-color: #1A4480;
+    --usa-light: #E8EEF7;
+    --aus-color: #1A6640;
+    --aus-light: #E8F2EC;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-main);
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--brown-dark);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--cream);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--brown-light); }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    color: #C8B8AD;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 400;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--cream); }
+
+  /* HERO */
+  .hero {
+    background: var(--brown-dark);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(200,149,108,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 30%, rgba(212,106,58,0.1) 0%, transparent 50%);
+  }
+  .hero-content { position: relative; max-width: 700px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(200,149,108,0.2);
+    border: 1px solid rgba(200,149,108,0.4);
+    color: var(--brown-light);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    color: var(--cream);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .hero h1 em { color: var(--brown-light); font-style: normal; }
+  .hero p {
+    color: #C8B8AD;
+    font-size: 1.05rem;
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+  .search-bar {
+    display: flex;
+    background: var(--warm-white);
+    border-radius: 100px;
+    overflow: hidden;
+    max-width: 500px;
+    margin: 0 auto;
+    border: 2px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .search-bar:focus-within { border-color: var(--brown-light); }
+  .search-bar input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 1rem 1.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    background: transparent;
+    color: var(--text-main);
+  }
+  .search-bar button {
+    background: var(--accent);
+    border: none;
+    color: white;
+    padding: 0 1.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 0 100px 100px 0;
+  }
+
+  /* STATS */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    padding: 2rem;
+    background: var(--brown-dark);
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--brown-light);
+    font-weight: 600;
+  }
+  .stat-label { font-size: 0.75rem; color: #8A7060; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* FILTERS */
+  .filters {
+    display: flex;
+    gap: 0.75rem;
+    padding: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+  }
+  .filter-btn {
+    padding: 8px 20px;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 400;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--brown-dark);
+    border-color: var(--brown-dark);
+    color: var(--cream);
+  }
+
+  /* MAIN */
+  main { max-width: 1200px; margin: 0 auto; padding: 3rem 2rem; }
+
+  /* FEATURED SECTION */
+  .featured-section {
+    background: linear-gradient(135deg, #1C0E06 0%, #2C1A0E 100%);
+    border-radius: 20px;
+    padding: 2.5rem;
+    margin-bottom: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .featured-section::after {
+    content: '';
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: rgba(200,149,108,0.08);
+  }
+  .featured-label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+  .featured-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+  }
+  .featured-sub { color: #8A7060; font-size: 0.9rem; margin-bottom: 2rem; }
+
+  .featured-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    position: relative;
+    z-index: 1;
+  }
+  .featured-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+  .featured-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+  .featured-info p { color: #9A8070; font-size: 0.875rem; margin-bottom: 0.75rem; }
+  .no-website-badge {
+    display: inline-block;
+    background: rgba(212,106,58,0.2);
+    border: 1px solid rgba(212,106,58,0.4);
+    color: #F4A070;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 100px;
+    margin-right: 8px;
+  }
+  .country-badge-small {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+  .aus-badge-small { background: rgba(26,102,64,0.3); color: #6DC498; border: 1px solid rgba(26,102,64,0.4); }
+
+  /* REVIEWS in featured */
+  .reviews-strip { margin-top: 1.5rem; }
+  .reviews-label { font-size: 0.75rem; color: #6A5040; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 1rem; }
+  .review-cards { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 0.5rem; }
+  .review-cards::-webkit-scrollbar { height: 4px; }
+  .review-cards::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+  .review-cards::-webkit-scrollbar-thumb { background: rgba(200,149,108,0.3); border-radius: 4px; }
+  .review-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    min-width: 260px;
+    max-width: 260px;
+    flex-shrink: 0;
+  }
+  .review-stars { color: var(--gold); font-size: 0.8rem; margin-bottom: 0.5rem; }
+  .review-text {
+    font-size: 0.82rem;
+    color: #AFA090;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .reviewer { font-size: 0.75rem; color: #6A5040; margin-top: 0.75rem; }
+
+  /* SECTION HEADERS */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--text-main);
+  }
+  .section-count {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    background: var(--accent-light);
+    padding: 4px 12px;
+    border-radius: 100px;
+  }
+
+  /* COUNTRY DIVIDER */
+  .country-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 2rem 0 1.5rem;
+  }
+  .country-divider-line { flex: 1; height: 1px; background: var(--border); }
+  .country-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+  .usa-pill { background: var(--usa-light); color: var(--usa-color); border: 1px solid #C0D0E8; }
+  .aus-pill { background: var(--aus-light); color: var(--aus-color); border: 1px solid #B0D0BC; }
+
+  /* GRID */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+
+  /* BUSINESS CARD */
+  .biz-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .biz-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(44,26,14,0.1);
+    border-color: var(--brown-light);
+  }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem; }
+  .card-icon-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .icon-cafe { background: #FDF3DC; }
+  .icon-clothing { background: #F0EAF7; }
+  .icon-perfume { background: #FDE8EA; }
+  .card-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .country-badge {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 100px;
+  }
+  .usa-badge { background: var(--usa-light); color: var(--usa-color); }
+  .aus-badge { background: var(--aus-light); color: var(--aus-color); }
+  .no-web-badge {
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 100px;
+    background: #FFF0EA;
+    color: var(--accent);
+    border: 1px solid #F4C8B0;
+  }
+
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--text-main);
+    margin-bottom: 3px;
+  }
+  .card-category { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+  .card-address {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 0.75rem;
+    line-height: 1.4;
+  }
+  .card-address svg { flex-shrink: 0; margin-top: 2px; }
+  .card-rating {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 0.75rem;
+  }
+  .stars { color: var(--gold); font-size: 0.8rem; }
+  .rating-num { font-size: 0.85rem; font-weight: 500; color: var(--text-main); }
+  .rating-count { font-size: 0.75rem; color: var(--text-muted); }
+  .card-hours {
+    font-size: 0.75rem;
+    color: var(--green);
+    background: var(--green-light);
+    padding: 4px 10px;
+    border-radius: 100px;
+    display: inline-block;
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .maps-link {
+    font-size: 0.8rem;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .maps-link:hover { text-decoration: underline; }
+  .phone-tag { font-size: 0.75rem; color: var(--text-muted); }
+
+  /* FOOTER */
+  footer {
+    background: var(--brown-dark);
+    color: #6A5040;
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.85rem;
+    margin-top: 3rem;
+  }
+  footer strong { color: var(--brown-light); }
+
+  @media (max-width: 640px) {
+    .stats { gap: 1.5rem; flex-wrap: wrap; }
+    .nav-links { display: none; }
+    .featured-card { flex-direction: column; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Local<span>Find</span></div>
+  <div class="nav-links">
+    <a href="#">Cafes</a>
+    <a href="#">Clothing</a>
+    <a href="#">Perfume</a>
+    <a href="#">USA</a>
+    <a href="#">Australia</a>
+    <a href="#">Add Listing</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🇺🇸 USA &nbsp;·&nbsp; 🇦🇺 Australia</div>
+    <h1>Discover <em>Hidden Gems</em><br>Near You</h1>
+    <p>Cafes, clothing boutiques & perfume shops — including places with no online presence yet.</p>
+    <div class="search-bar">
+      <input type="text" placeholder="Search cafes, clothing, perfume..." />
+      <button>Search</button>
+    </div>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num">19</div><div class="stat-label">Listings</div></div>
+  <div class="stat"><div class="stat-num">2</div><div class="stat-label">Countries</div></div>
+  <div class="stat"><div class="stat-num">3</div><div class="stat-label">Categories</div></div>
+  <div class="stat"><div class="stat-num">1</div><div class="stat-label">No Website</div></div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active">All</button>
+  <button class="filter-btn">☕ Cafes</button>
+  <button class="filter-btn">👗 Clothing</button>
+  <button class="filter-btn">🌸 Perfume</button>
+  <button class="filter-btn">🇺🇸 USA Only</button>
+  <button class="filter-btn">🇦🇺 Australia Only</button>
+  <button class="filter-btn">⚠️ No Website</button>
+</div>
+
+<main>
+
+  <!-- FEATURED: The Local Cafe -->
+  <div class="featured-section">
+    <div class="featured-label">⭐ Featured — No Website</div>
+    <div class="featured-title">The Local Cafe</div>
+    <div class="featured-sub">38 Moore St, Footscray VIC 3011, Australia · Open daily from 5:00 AM</div>
+    <div class="featured-card">
+      <div class="featured-icon">☕</div>
+      <div class="featured-info" style="flex:1;">
+        <h3>The Local Cafe</h3>
+        <p>📍 38 Moore St, Footscray VIC 3011 &nbsp;·&nbsp; ⭐ 4.9 (290 reviews)</p>
+        <div>
+          <span class="no-website-badge">No Website</span>
+          <span class="country-badge-small aus-badge-small">🇦🇺 Australia</span>
+        </div>
+        <div class="reviews-strip">
+          <div class="reviews-label">What customers say</div>
+          <div class="review-cards">
+            <div class="review-card">
+              <div class="review-stars">★★★★★</div>
+              <div class="review-text">"Had lots of recommendations to try this place. Did not disappoint. The rolls are SO fresh & crispy! Fillings are SO flavoursome! The BBQ Pork Banh Mi was a meal! The pork was so tender & juicy."</div>
+              <div class="reviewer">— Google Review</div>
+            </div>
+            <div class="review-card">
+              <div class="review-stars">★★★★★</div>
+              <div class="review-text">"I'm always looking for tofu banhmi, and this place does not disappoint! All the flavours come together nicely, with sticky sweet chili sauce and crispy shallots. Service was amazing, quick and friendly."</div>
+              <div class="reviewer">— Google Review</div>
+            </div>
+            <div class="review-card">
+              <div class="review-stars">★★★★★</div>
+              <div class="review-text">"A slapping banh mi, I had the pork and had to go back two days later for another one, so yummy. And it mixed perfectly with the Vietnamese salted coffee — omg, delish!"</div>
+              <div class="reviewer">— Google Review</div>
+            </div>
+            <div class="review-card">
+              <div class="review-stars">★★★★★</div>
+              <div class="review-text">"The iced latte tasted good and they're massive!! Great food choices available too. Crispy pork belly banh mi was amazing. Service was great and staff was friendly!"</div>
+              <div class="reviewer">— Google Review</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAFES USA -->
+  <div class="section-header">
+    <h2 class="section-title">☕ Cafes</h2>
+    <span class="section-count">8 listings</span>
+  </div>
+
+  <div class="country-divider">
+    <div class="country-divider-line"></div>
+    <div class="country-pill usa-pill">🇺🇸 United States</div>
+    <div class="country-divider-line"></div>
+  </div>
+
+  <div class="grid">
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-cafe">☕</div>
+        <div class="card-badges"><span class="country-badge usa-badge">🇺🇸 USA</span></div>
+      </div>
+      <div class="card-name">The Collins Quarter</div>
+      <div class="card-category">Australian-style Cafe & Brunch</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>151 Bull St, Savannah, GA 31401</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.7</span><span class="rating-count">(4,761 reviews)</span></div>
+      <span class="card-hours">Open · 8 AM – 3 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=4905887690237642877" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+1 912-777-4147</span>
+      </div>
+    </div>
+
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-cafe">☕</div>
+        <div class="card-badges"><span class="country-badge usa-badge">🇺🇸 USA</span></div>
+      </div>
+      <div class="card-name">Little Collins</div>
+      <div class="card-category">Cafe & Brunch · Midtown NYC</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>708 3rd Ave, New York, NY 10017</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.5</span><span class="rating-count">(2,620 reviews)</span></div>
+      <span class="card-hours">Open · 7 AM – 4 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=13162006981142862678" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+1 212-308-1969</span>
+      </div>
+    </div>
+
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-cafe">☕</div>
+        <div class="card-badges"><span class="country-badge usa-badge">🇺🇸 USA</span></div>
+      </div>
+      <div class="card-name">Charlotte Cafe</div>
+      <div class="card-category">Coffee Shop · Italian Imports</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>605 2nd Ave, New York, NY 10016</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.9</span><span class="rating-count">(1,167 reviews)</span></div>
+      <span class="card-hours">Open · 6:30 AM – 7:30 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=13465194067638991560" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+1 347-318-7107</span>
+      </div>
+    </div>
+
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-cafe">☕</div>
+        <div class="card-badges"><span class="country-badge usa-badge">🇺🇸 USA</span></div>
+      </div>
+      <div class="card-name">Sip and Co</div>
+      <div class="card-category">Cafe & Bakery · Near Central Park</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>41 W 58th St, New York, NY 10019</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.5</span><span class="rating-count">(704 reviews)</span></div>
+      <span class="card-hours">Open · 7 AM – 6 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=4785431035926753688" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+1 516-960-2283</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="country-divider">
+    <div class="country-divider-line"></div>
+    <div class="country-pill aus-pill">🇦🇺 Australia</div>
+    <div class="country-divider-line"></div>
+  </div>
+
+  <div class="grid">
+    <div class="biz-card" style="border: 2px solid var(--accent); position: relative;">
+      <div style="position:absolute; top:-12px; left:16px; background: var(--accent); color: white; font-size: 0.65rem; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border-radius: 100px;">No Website</div>
+      <div class="card-top">
+        <div class="card-icon-wrap icon-cafe">☕</div>
+        <div class="card-badges"><span class="country-badge aus-badge">🇦🇺 AUS</span><span class="no-web-badge">No Website</span></div>
+      </div>
+      <div class="card-name">The Local Cafe</div>
+      <div class="card-category">Vietnamese Cafe & Banh Mi</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>38 Moore St, Footscray VIC 3011</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.9</span><span class="rating-count">(290 reviews)</span></div>
+      <span class="card-hours">Open · 5 AM – 5 PM daily</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=17936026893700038863" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">No phone listed</span>
+      </div>
+    </div>
+
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-cafe">☕</div>
+        <div class="card-badges"><span class="country-badge aus-badge">🇦🇺 AUS</span></div>
+      </div>
+      <div class="card-name">The Rusty Rabbit</div>
+      <div class="card-category">Cafe & Breakfast · Sydney</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>252 Forbes St, Darlinghurst NSW 2010</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.5</span><span class="rating-count">(1,072 reviews)</span></div>
+      <span class="card-hours">Open · 7 AM – 3 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=5154531698661916904" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+61 405 062 037</span>
+      </div>
+    </div>
+
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-cafe">☕</div>
+        <div class="card-badges"><span class="country-badge aus-badge">🇦🇺 AUS</span></div>
+      </div>
+      <div class="card-name">Higher Ground</div>
+      <div class="card-category">Cafe & Brunch · Melbourne CBD</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>650 Little Bourke St, Melbourne VIC 3000</div>
+      <div class="card-rating"><span class="stars">★★★★</span><span class="rating-num">4.1</span><span class="rating-count">(5,904 reviews)</span></div>
+      <span class="card-hours">Open · 7 AM – 5 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=5606829168410894815" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+61 3 8899 6219</span>
+      </div>
+    </div>
+
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-cafe">☕</div>
+        <div class="card-badges"><span class="country-badge aus-badge">🇦🇺 AUS</span></div>
+      </div>
+      <div class="card-name">Brother Baba Budan</div>
+      <div class="card-category">Coffee Shop · Melbourne CBD</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>359 Little Bourke St, Melbourne VIC 3000</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.5</span><span class="rating-count">(3,274 reviews)</span></div>
+      <span class="card-hours">Open · 7 AM – 5 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=2671482016910835537" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">No phone listed</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLOTHING -->
+  <div class="section-header" style="margin-top: 3rem;">
+    <h2 class="section-title">👗 Clothing Shops</h2>
+    <span class="section-count">6 listings</span>
+  </div>
+
+  <div class="country-divider">
+    <div class="country-divider-line"></div>
+    <div class="country-pill usa-pill">🇺🇸 United States</div>
+    <div class="country-divider-line"></div>
+  </div>
+
+  <div class="grid">
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-clothing">👗</div>
+        <div class="card-badges"><span class="country-badge usa-badge">🇺🇸 USA</span></div>
+      </div>
+      <div class="card-name">Circa Vintage Wear</div>
+      <div class="card-category">Vintage Clothing · New Bedford, MA</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>204 Court St, New Bedford, MA 02740</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.8</span><span class="rating-count">(59 reviews)</span></div>
+      <span class="card-hours">Sat 11 AM – 5 PM · Sun 12 – 4 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=3359329149978629058" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+1 508-997-9390</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="country-divider">
+    <div class="country-divider-line"></div>
+    <div class="country-pill aus-pill">🇦🇺 Australia</div>
+    <div class="country-divider-line"></div>
+  </div>
+
+  <div class="grid">
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-clothing">👗</div>
+        <div class="card-badges"><span class="country-badge aus-badge">🇦🇺 AUS</span></div>
+      </div>
+      <div class="card-name">Billy J Boutique</div>
+      <div class="card-category">Women's Clothing · Sunshine Coast QLD</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>Shop 533/119 Point Cartwright Dr, Buddina QLD</div>
+      <div class="card-rating"><span class="stars">★★★★</span><span class="rating-num">4.0</span><span class="rating-count">(252 reviews)</span></div>
+      <span class="card-hours">Open · 9 AM – 5:30 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=5994489687860570550" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+61 7 5444 2949</span>
+      </div>
+    </div>
+
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-clothing">👗</div>
+        <div class="card-badges"><span class="country-badge aus-badge">🇦🇺 AUS</span></div>
+      </div>
+      <div class="card-name">Maplestore</div>
+      <div class="card-category">Clothing & Footwear · Newtown, Sydney</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>244 King St, Newtown NSW 2042</div>
+      <div class="card-rating"><span class="stars">★★★★</span><span class="rating-num">4.3</span><span class="rating-count">(129 reviews)</span></div>
+      <span class="card-hours">Open · 10 AM – 6 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=13848022725426581921" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+61 2 9517 1633</span>
+      </div>
+    </div>
+
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-clothing">👗</div>
+        <div class="card-badges"><span class="country-badge aus-badge">🇦🇺 AUS</span></div>
+      </div>
+      <div class="card-name">Beginning Boutique</div>
+      <div class="card-category">Women's Fashion · Brisbane QLD</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>2/146 Lindum Rd, Lytton QLD 4178</div>
+      <div class="card-rating"><span class="stars">★★★★</span><span class="rating-num">4.1</span><span class="rating-count">(98 reviews)</span></div>
+      <span class="card-hours">Open · 9 AM – 5 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=10565503195023300630" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+61 413 028 685</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERFUME -->
+  <div class="section-header" style="margin-top: 3rem;">
+    <h2 class="section-title">🌸 Perfume Shops</h2>
+    <span class="section-count">8 listings</span>
+  </div>
+
+  <div class="country-divider">
+    <div class="country-divider-line"></div>
+    <div class="country-pill usa-pill">🇺🇸 United States</div>
+    <div class="country-divider-line"></div>
+  </div>
+
+  <div class="grid">
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-perfume">🌸</div>
+        <div class="card-badges"><span class="country-badge usa-badge">🇺🇸 USA</span></div>
+      </div>
+      <div class="card-name">Perfume Americana Wholesale</div>
+      <div class="card-category">Fragrance Store · New York, NY</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>11 W 30th St, New York, NY 10001</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.7</span><span class="rating-count">(362 reviews)</span></div>
+      <span class="card-hours">Open · 8 AM – 8 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=12771308015799574319" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+1 212-967-2004</span>
+      </div>
+    </div>
+
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-perfume">🌸</div>
+        <div class="card-badges"><span class="country-badge usa-badge">🇺🇸 USA</span></div>
+      </div>
+      <div class="card-name">Perfumes Los Angeles</div>
+      <div class="card-category">Fragrance Wholesale · Los Angeles, CA</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>1115 Maple Ave, Los Angeles, CA 90015</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.9</span><span class="rating-count">(1,520 reviews)</span></div>
+      <span class="card-hours">Open · 10 AM – 5 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=381546622379543980" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">No phone listed</span>
+      </div>
+    </div>
+
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-perfume">🌸</div>
+        <div class="card-badges"><span class="country-badge usa-badge">🇺🇸 USA</span></div>
+      </div>
+      <div class="card-name">Parfums de France</div>
+      <div class="card-category">Niche Fragrances · Tysons, VA</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>1961 Chain Bridge Rd, Tysons, VA 22182</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.7</span><span class="rating-count">(1,133 reviews)</span></div>
+      <span class="card-hours">Open · 10 AM – 9 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=11684685767117209698" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+1 703-734-0000</span>
+      </div>
+    </div>
+
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-perfume">🌸</div>
+        <div class="card-badges"><span class="country-badge usa-badge">🇺🇸 USA</span></div>
+      </div>
+      <div class="card-name">FragranceX</div>
+      <div class="card-category">Fragrance Wholesale · Hauppauge, NY</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>5 Plant Ave, Hauppauge, NY 11788</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.6</span><span class="rating-count">(2,697 reviews)</span></div>
+      <span class="card-hours">Open 24 hours</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=12895245408234110621" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+1 718-482-6970</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="country-divider">
+    <div class="country-divider-line"></div>
+    <div class="country-pill aus-pill">🇦🇺 Australia</div>
+    <div class="country-divider-line"></div>
+  </div>
+
+  <div class="grid">
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-perfume">🌸</div>
+        <div class="card-badges"><span class="country-badge aus-badge">🇦🇺 AUS</span></div>
+      </div>
+      <div class="card-name">Lore Perfumery</div>
+      <div class="card-category">Niche Perfumery · Fitzroy, Melbourne</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>313 Brunswick St, Fitzroy VIC 3065</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.9</span><span class="rating-count">(274 reviews)</span></div>
+      <span class="card-hours">Open · 10 AM – 5 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=2847847608446732672" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+61 3 9416 1221</span>
+      </div>
+    </div>
+
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-perfume">🌸</div>
+        <div class="card-badges"><span class="country-badge aus-badge">🇦🇺 AUS</span></div>
+      </div>
+      <div class="card-name">CITY PERFUME</div>
+      <div class="card-category">Designer Fragrances · Merrylands, Sydney</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>Stockland Merrylands, Level 1, NSW 2160</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.6</span><span class="rating-count">(324 reviews)</span></div>
+      <span class="card-hours">Open · 9 AM – 5:30 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=1513194825926906463" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+61 2 9637 0909</span>
+      </div>
+    </div>
+
+    <div class="biz-card">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-perfume">🌸</div>
+        <div class="card-badges"><span class="country-badge aus-badge">🇦🇺 AUS</span></div>
+      </div>
+      <div class="card-name">Feeling Sexy Perfume</div>
+      <div class="card-category">Online Perfume Store · Altona, VIC</div>
+      <div class="card-address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>Warehouse 7/220-238 Maidstone St, Altona VIC</div>
+      <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.9</span><span class="rating-count">(2,441 reviews)</span></div>
+      <span class="card-hours">Mon–Fri · 10 AM – 5 PM</span>
+      <div class="card-footer">
+        <a href="https://maps.google.com/?cid=10926526264734204831" class="maps-link" target="_blank">View on Maps →</a>
+        <span class="phone-tag">+61 1300 357 399</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>Built with ❤️ by <strong>LocalFind</strong> · Helping hidden gems get discovered · 🇺🇸 USA &amp; 🇦🇺 Australia</p>
+  <p style="margin-top: 8px; font-size: 0.75rem;">Want to add or update your listing? <a href="#" style="color: var(--brown-light);">Contact us</a></p>
+</footer>
+
+<script>
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
